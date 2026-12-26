@@ -94,6 +94,18 @@ func main() {
 			if status == domain.FAILED {
 				job.Status = false
 				jobRepo.Update(executionCtx, job)
+
+				if err != nil {
+					log.Println("Error marshaling job", err)
+					return
+				}
+				
+				msg.Nack(false, false)
+
+				if err != nil {
+					log.Println("Error publishing failed job to dead letter queue", err)
+					return
+				}
 				return
 			}
 
@@ -172,11 +184,11 @@ func main() {
 					continue
 				}
 				finish(domain.FAILED, fmt.Sprintf("status %d: %s", resp.StatusCode, body))
-				err := conn.Ch.Nack(msg.DeliveryTag, false, true)
+				// err := conn.Ch.Nack(msg.DeliveryTag, false, true)
 
-				if err != nil {
-					log.Println("Failed to nack message: ", err)
-				}
+				// if err != nil {
+				// 	log.Println("Failed to nack message: ", err)
+				// }
 				break
 			}
 

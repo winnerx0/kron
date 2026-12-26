@@ -20,10 +20,6 @@ type Publisher struct {
 
 func NewPublisher(ch *amqp.Channel, queueName string) (JobPublisher, error) {
 
-	if _, err := ch.QueueDeclare(queueName, true, false, false, false, nil); err != nil {
-		return nil, fmt.Errorf("failed to declare queue: %w", err)
-	}
-
 	if err := ch.Confirm(false); err != nil {
 		return nil, fmt.Errorf("failed to set confirm mode: %w", err)
 	}
